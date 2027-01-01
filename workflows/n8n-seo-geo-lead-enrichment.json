@@ -1,0 +1,80 @@
+{
+  "name": "Bulk Website Technical SEO, AI-Readiness (GEO) & Tech-Stack Lead Enrichment (Apify)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Run Lead Audit",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kob3~site-seo-tech-audit-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\n    \"https://apify.com\",\n    \"https://stripe.com\"\n  ],\n  \"mode\": \"full_audit\",\n  \"includeSitemapCheck\": true,\n  \"maxConcurrency\": 5\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-site-audit-1",
+      "name": "Run 360 Site SEO & Tech Stack Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json }) => {\n  const scores = json.scores || {};\n  const tech = (json.techStack?.technologies || []).map(t => t.name);\n  const dns = json.domainIntel?.dns || {};\n  const emailAuth = dns.emailAuth || {};\n  const tls = json.domainIntel?.tls || {};\n  const llmsPresent = Boolean(json.crawlAndAi?.llmsTxt?.present);\n  const blockedAiBots = json.crawlAndAi?.robotsTxt?.aiBotsBlocked || [];\n  const topIssues = (json.issues || []).slice(0, 3).map(i => `[${i.severity}] ${i.message}`);\n\n  const outreachHooks = [];\n  if (!llmsPresent) outreachHooks.push('Missing /llms.txt for AI search');\n  if (blockedAiBots.length) outreachHooks.push(`Blocking AI bots: ${blockedAiBots.join(', ')}`);\n  if (!emailAuth.dmarcPresent || emailAuth.dmarcPolicy === 'none') outreachHooks.push('Missing/weak DMARC email protection');\n  if (typeof tls.daysUntilExpiry === 'number' && tls.daysUntilExpiry < 30) outreachHooks.push(`SSL expires in ${tls.daysUntilExpiry} days`);\n\n  return {\n    json: {\n      domain: json.rootDomain || json.hostname,\n      finalUrl: json.finalUrl,\n      overallScore: scores.overallScore,\n      seoScore: scores.seoScore,\n      aiReadinessScore: scores.aiReadinessScore,\n      securityAndEmailScore: scores.securityAndEmailScore,\n      emailProvider: dns.emailProvider || 'Unknown',\n      dmarcPolicy: emailAuth.dmarcPolicy || 'none',\n      tlsDaysUntilExpiry: tls.daysUntilExpiry,\n      llmsTxtPresent: llmsPresent,\n      techStack: tech.join(', '),\n      outreachHooks: outreachHooks.join(' | ') || 'Strong baseline posture',\n      topIssues\n    }\n  };\n});"
+      },
+      "id": "extract-outreach-hooks-1",
+      "name": "Extract Sales & SEO Audit Hooks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Run Lead Audit": {
+      "main": [
+        [
+          {
+            "node": "Run 360 Site SEO & Tech Stack Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run 360 Site SEO & Tech Stack Audit": {
+      "main": [
+        [
+          {
+            "node": "Extract Sales & SEO Audit Hooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
