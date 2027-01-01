@@ -1,43 +1,26 @@
 {
-  "name": "kob3/site-seo-tech-audit-mcp",
-  "title": "Website Technical SEO, Tech Stack, RDAP & AI Audit MCP Server",
-  "description": "Fast pure-HTTP remote Streamable HTTP MCP server for Technical SEO, AI-Crawlability (GEO / GPTBot / ClaudeBot / llms.txt), JSON-LD Schema, RDAP, DNS/SPF/DMARC, TLS, and 70+ Tech-Stack website audits.",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Kobesc/site-seo-tech-audit-mcp",
+  "title": "Website Technical SEO, Tech Stack & AI Audit MCP",
+  "description": "Pure-HTTP Technical SEO, GEO/AI-crawlability, JSON-LD, RDAP, DMARC, TLS & tech-stack audits.",
   "version": "1.0.2",
-  "homepage": "https://apify.com/kob3/site-seo-tech-audit-mcp",
+  "websiteUrl": "https://apify.com/kob3/site-seo-tech-audit-mcp",
   "repository": {
     "url": "https://github.com/Kobesc/site-seo-tech-audit-mcp",
     "source": "github"
   },
   "remotes": [
     {
-      "transport_type": "streamable-http",
+      "type": "streamable-http",
       "url": "https://kob3--site-seo-tech-audit-mcp.apify.actor/mcp",
       "headers": [
         {
           "name": "Authorization",
-          "description": "Apify API token formatted as 'Bearer <YOUR_APIFY_API_TOKEN>'",
-          "is_required": true,
-          "is_secret": true
+          "description": "Apify API token formatted as: Bearer <YOUR_APIFY_API_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
         }
       ]
-    }
-  ],
-  "tools": [
-    {
-      "name": "audit_website_full",
-      "description": "Run a full 360-degree Technical SEO, AI/GEO readiness, JSON-LD, RDAP, DNS/Email-Auth, TLS, and Tech-Stack audit."
-    },
-    {
-      "name": "detect_tech_stack_and_infra",
-      "description": "Detect tech stack (CMS, frontend, CDN/hosting, analytics/pixels, CRM/payments), email provider (MX), SPF/DMARC, TLS, and RDAP registrar/age."
-    },
-    {
-      "name": "audit_seo_and_ai_readiness",
-      "description": "Audit Technical SEO metadata, JSON-LD Schema, robots.txt AI crawler policies (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot), /llms.txt, and sitemap."
-    },
-    {
-      "name": "compare_sites",
-      "description": "Audit 2 to 5 websites concurrently and return a side-by-side comparison matrix of scores, tech stacks, AI bot policies, email auth, SSL expiry, and top gaps."
     }
   ]
 }
